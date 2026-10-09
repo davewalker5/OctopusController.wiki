@@ -1,4 +1,4 @@
-An affectionate tribute to an octopus who proved rather more interested in dismantling an experiment than cooperating with it.
+_An affectionate tribute to an octopus who proved rather more interested in dismantling an experiment than cooperating with it._
 
 Meet Charles
 
