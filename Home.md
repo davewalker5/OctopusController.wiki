@@ -10,11 +10,11 @@ An instruction such as “reach that position” says what should happen without
 
 This creates three levels of responsibility:
 
-| Level | Responsibility | Example |
-| --- | --- | --- |
-| Central controller | Assign an objective to an arm and receive significant reports | Ask Arm 3 to reach a position |
-| Individual arm | Manage its own activity, contact and grasp state | Continue reaching, or establish a grip on food |
-| Neighbouring segments | Make small adjustments within local movement limits | Request a different attachment position from the next segment towards the body |
+| Level                 | Responsibility                                                | Example                                                                        |
+| --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
+| Central controller    | Assign an objective to an arm and receive significant reports | Ask Arm 3 to reach a position                                                  |
+| Individual arm        | Manage its own activity, contact and grasp state              | Continue reaching, or establish a grip on food                                 |
+| Neighbouring segments | Make small adjustments within local movement limits           | Request a different attachment position from the next segment towards the body |
 
 ```mermaid
 flowchart TD
