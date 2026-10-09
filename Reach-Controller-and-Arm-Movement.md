@@ -24,13 +24,13 @@ Segments in the explanation are numbered 1 through N. Segment i connects the pre
 Two small operations recur throughout the explanation:
 
 $$
-\operatorname{clip}(x,a,b)=\min\bigl(b,\max(a,x)\bigr)
+\mathrm{clip}(x,a,b)=\min\bigl(b,\max(a,x)\bigr)
 $$
 
 Clipping keeps a number between a lower and an upper limit. A requested turn larger than the limit is reduced to the limit, rather than allowed to overshoot it.
 
 $$
-\operatorname{wrap}(x)=((x+\pi)\bmod 2\pi)-\pi
+\mathrm{wrap}(x)=((x+\pi)\bmod 2\pi)-\pi
 $$
 
 Wrapping expresses an angle between minus π and π. It chooses the short turn across the boundary between those two equivalent directions: changing from 179 degrees to minus 179 degrees needs a turn of only 2 degrees.
@@ -94,7 +94,7 @@ Before using an endpoint goal, a segment may redirect it around a nearby obstacl
 The segment first measures the direction from its current attachment towards that goal:
 
 $$
-\beta_i=\operatorname{atan2}
+\beta_i=\mathrm{atan2}
 \left(g_{i,y}-p_{i-1,y},\ g_{i,x}-p_{i-1,x}\right)
 $$
 
@@ -105,9 +105,9 @@ For a segment with a neighbour towards the tip, the proposed heading also respec
 $$
 \phi_i^{\mathrm{new}}=
 \phi_{i+1}^{\mathrm{old}}+
-\operatorname{clip}
+\mathrm{clip}
 \left(
-\operatorname{wrap}(\beta_i-\phi_{i+1}^{\mathrm{old}}),-b,b
+\mathrm{wrap}(\beta_i-\phi_{i+1}^{\mathrm{old}}),-b,b
 \right)
 $$
 
@@ -130,11 +130,11 @@ Let sᵢ be this attachment and θₚ the parent's proposed absolute heading. At
 
 $$
 \widehat{\alpha}_i=
-\operatorname{atan2}(g_{i,y}-s_{i,y},\ g_{i,x}-s_{i,x})-\theta_p
+\mathrm{atan2}(g_{i,y}-s_{i,y},\ g_{i,x}-s_{i,x})-\theta_p
 $$
 
 $$
-\varepsilon_i=\operatorname{wrap}(\widehat{\alpha}_i-\alpha_i)
+\varepsilon_i=\mathrm{wrap}(\widehat{\alpha}_i-\alpha_i)
 $$
 
 Subtracting the parent heading converts a direction in the world into a bend relative to the parent. The error describes how far the joint would need to turn to point at its current local goal.
@@ -143,7 +143,7 @@ Small errors are eased towards zero, and large turns are limited by speed:
 
 $$
 \delta_i=
-\operatorname{clip}
+\mathrm{clip}
 \left(
 \varepsilon_i\left(1-e^{-k\Delta t}\right),
 -\omega\Delta t,\omega\Delta t
@@ -157,7 +157,7 @@ For joints other than the base:
 
 $$
 \alpha_i^{\mathrm{trial}}=
-\operatorname{clip}(\alpha_i+\delta_i,-b,b),
+\mathrm{clip}(\alpha_i+\delta_i,-b,b),
 \qquad i>1
 $$
 
@@ -186,7 +186,7 @@ To measure that distance, first find the closest point on the segment. Let a and
 $$
 \mathbf{v}=\mathbf{z}-\mathbf{a},
 \qquad
-u=\operatorname{clip}
+u=\mathrm{clip}
 \left(
 \frac{(\mathbf{c}-\mathbf{a})\mathbin{\cdot}\mathbf{v}}
 {\mathbf{v}\mathbin{\cdot}\mathbf{v}},0,1
@@ -244,7 +244,7 @@ If more than one obstacle qualifies, the segment chooses the one whose centre is
 The segment aims ahead around the selected circular boundary:
 
 $$
-\rho=\operatorname{atan2}(a_y-c_y,a_x-c_x),
+\rho=\mathrm{atan2}(a_y-c_y,a_x-c_x),
 \qquad
 \mathbf{g}_{\mathrm{avoid}}=
 \mathbf{c}+(R+a+m+w)\mathbf{u}(\rho+\eta),
