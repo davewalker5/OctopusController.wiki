@@ -22,7 +22,7 @@ Although Charles demonstrated that he could operate the lever, his behaviour dif
 
 Three aspects of his behaviour were particularly noteworthy.
 
-1. The Lever Incident
+### 1. The Lever Incident
 
 Albert and Bertram operated the lever relatively gently, floating freely in the water as they manipulated it.
 
@@ -40,7 +40,7 @@ Charles could operate the apparatus.
 
 He simply did not always operate it in the manner the researchers intended.
 
-2. The Lamp Incident
+### 2. The Lamp Incident
 
 The experimental lamp was suspended a little above the water.
 
@@ -54,7 +54,7 @@ From the experimenter’s perspective, this was an unhelpful distraction from th
 
 From the perspective of studying flexible and exploratory animal behaviour, it was arguably just as interesting as the intended experiment.
 
-3. The Water-Jet Incident
+### 3. The Water-Jet Incident
 
 Perhaps the most entertaining of Charles’s documented behaviours was his tendency to direct jets of water out of his tank.
 
