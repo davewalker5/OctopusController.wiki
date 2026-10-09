@@ -1,6 +1,6 @@
 _An affectionate tribute to an octopus who proved rather more interested in dismantling an experiment than cooperating with it._
 
-Meet Charles
+## Meet Charles
 
 In the 1950s, researcher P. B. Dews conducted a series of experiments at the Naples Zoological Station in Italy, investigating learning and operant conditioning in the common octopus (Octopus vulgaris).
 
@@ -14,7 +14,7 @@ Albert and Bertram learned to operate the lever with reasonable consistency.
 
 Charles, however, proved to be a rather different experimental subject.
 
-An Octopus with Other Priorities
+## An Octopus with Other Priorities
 
 Dews published his findings in 1959 in a paper entitled Some Observations on an Operant in the Octopus.
 
@@ -68,7 +68,7 @@ Together with the increasingly frequent attempts to manipulate the lamp, it even
 
 Quite why Charles developed and maintained these behaviours remained unclear to the researchers.
 
-What Does Charles Tell Us?
+## What Does Charles Tell Us?
 
 It would be tempting to describe Charles as mischievous, stubborn, rebellious or deliberately determined to frustrate the researchers.
 
@@ -84,7 +84,7 @@ He manipulated the apparatus in unexpected ways, investigated another object in 
 
 Moreover, these behaviours differed substantially from those of Albert and Bertram.
 
-The Limits of an Experimental Task
+## The Limits of an Experimental Task
 
 An important distinction in animal cognition research is the difference between an animal’s capabilities and its willingness or motivation to perform a particular experimental task.
 
@@ -100,7 +100,7 @@ Charles demonstrated that the experimental environment offered several other pos
 
 His behaviour doesn’t prove any particular theory of octopus intelligence. It does, however, provide a memorable reminder that experimentally defined performance and behavioural capability are not always the same thing.
 
-Individual Differences
+## Individual Differences
 
 Charles also highlights the importance of individual variation.
 
@@ -110,7 +110,7 @@ It would be unwise to infer stable personality characteristics from this experim
 
 Nevertheless, the contrast provides an intriguing illustration of the behavioural individuality that makes cephalopods particularly interesting subjects of study.
 
-Why Charles Inspired Octopus Controller
+## Why Charles Inspired Octopus Controller
 
 Octopus Controller began as an exploration of the unusual organisation of the octopus nervous system.
 
@@ -120,7 +120,7 @@ An octopus also possesses a remarkably distributed nervous system, with substant
 
 This raises an interesting computational question:
 
-How can relatively simple local control mechanisms contribute to complex, coordinated and environmentally responsive behaviour?
+> How can relatively simple local control mechanisms contribute to complex, coordinated and environmentally responsive behaviour?
 
 Octopus Controller investigates aspects of that question through simulations of flexible arm movement, distributed control, local contact sensing, obstacle avoidance and grasping.
 
@@ -132,7 +132,7 @@ The project does not attempt to reproduce Charles’s nervous system, motivation
 
 Instead, it takes inspiration from the broader problem he illustrates: how flexible, sensory-rich appendages can support varied and sometimes unexpected interactions with the environment.
 
-From Demonstrations to Experiments
+## From Demonstrations to Experiments
 
 The initial release of Octopus Controller established the fundamental control mechanisms.
 
@@ -148,7 +148,7 @@ Of course, unexpected behaviour in a simulation is not automatically evidence of
 
 Nevertheless, understanding why a system behaves unexpectedly can be one of the most productive parts of experimentation.
 
-A Suitable Mascot
+## A Suitable Mascot
 
 There is something particularly appealing about choosing Charles as the inspiration for a software project.
 
@@ -168,13 +168,13 @@ Sometimes the unexpected behaviour is the most interesting part.
 
 Octopus Controller is therefore dedicated to Charles, and to the curiosity, flexibility and individuality that make octopuses such extraordinary animals.
 
-In memory of Charles — who demonstrated that an octopus may have more interesting things to do than follow instructions. 🐙
+_In memory of Charles — who demonstrated that an octopus may have more interesting things to do than follow instructions. 🐙_
 
 ⸻
 
-References and Further Reading
+## References and Further Reading
 
-Primary source
+### Primary source
 
 Dews, P. B. (1959). Some observations on an operant in the octopus. Journal of the Experimental Analysis of Behavior, 2(1), 57–63.
 
@@ -182,8 +182,8 @@ https://doi.org/10.1901/jeab.1959.2-57
 
 [Read the original paper at PubMed Central](https://pmc.ncbi.nlm.nih.gov/articles/PMC1403858/)
 
-Further reading
+### Further reading
 
-Godfrey-Smith, P. (2016). Other Minds: The Octopus, the Sea, and the Deep Origins of Consciousness.
+_Godfrey-Smith, P. (2016). Other Minds: The Octopus, the Sea, and the Deep Origins of Consciousness._
 
 An exploration of cephalopod intelligence, the evolution of nervous systems, and the philosophical questions raised by minds very different from our own.
