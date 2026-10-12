@@ -62,11 +62,11 @@ Useful experiments include:
 - Placing an obstacle across a reach, then moving it away from a blocked arm.
 - Asking an arm to carry food through a gap wide enough for the arm but too narrow for the object.
 
-Continue with [Demonstrations](Demonstrations.md) for the progression of capabilities and [Behaviour Showcase](Behaviour-Showcase.md) for a guided run.
+Continue with [Demonstrations](https://github.com/davewalker5/OctopusController/wiki/Demonstrations.md) for the progression of capabilities and [Behaviour Showcase](https://github.com/davewalker5/OctopusController/wiki/Behaviour-Showcase.md) for a guided run.
 
-[Central Controller](Central-Controller.md) explains task assignment, [Reach Controller and Arm Movement](Reach-Controller-and-Arm-Movement.md) develops the movement and contact rules, and [Hazards, Recoil and Conflict Resolution](Hazards-Recoil-and-Conflict-Resolution.md) covers safety and competing intentions.
+[Central Controller](https://github.com/davewalker5/OctopusController/wiki/Central-Controller.md) explains task assignment, [Reach Controller and Arm Movement](https://github.com/davewalker5/OctopusController/wiki/Reach-Controller-and-Arm-Movement.md) develops the movement and contact rules, and [Hazards, Recoil and Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Hazards-Recoil-and-Conflict-Resolution.md) covers safety and competing intentions.
 
-[Architecture](Architecture.md) describes the implementation.
+[Architecture](https://github.com/davewalker5/OctopusController/wiki/Architecture.md) describes the implementation.
 
 ## What the model deliberately simplifies
 
