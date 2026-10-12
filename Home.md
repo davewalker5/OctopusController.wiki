@@ -34,12 +34,15 @@ The diagram follows one arm. The same arrangement is repeated across all eight a
 
 The current experiment combines six capabilities:
 
-1. **Articulated reaching.** An arm is a chain of fixed-length segments with limited relative bends.
-2. **Local segment control.** Requests travel between neighbours instead of every joint aiming the distant tip directly at the target.
-3. **Independent arms.** Each arm has its own objective, geometry and local state.
-4. **Local sensing.** Segments detect contact with circular food and obstacle objects.
-5. **Obstacle avoidance.** Nearby obstacles redirect local requests, while a separate movement check rejects unsafe crossings.
-6. **Grasping and carrying.** Sustained adjacent food contacts establish a hold. The arm can carry the object, retract towards the body, or release it.
+1. **Articulated reaching.** An arm is a chain of fixed-length segments with limited relative bends
+2. **Local segment control.** Requests travel between neighbours instead of every joint aiming the distant tip directly at the target
+3. **Independent arms.** Each arm has its own objective, geometry and local state
+4. **Local sensing.** Segments detect contact with circular food and obstacle objects
+5. **Obstacle avoidance.** Nearby obstacles redirect local requests, while a separate movement check rejects unsafe crossings
+6. **Grasping and carrying.** Sustained adjacent food contacts establish a hold. The arm can carry the object, retract towards the body, or release it
+6. **Local Hazards and Recoil** - detection of hazards by the arms with recoil interrupting local reaching
+7. **Escalation** - priority signalling of hazards with escalation to the central controller
+8. **Conflict resolution** — explicit priorities for safety, grip, shared targets and incidental discoveries
 
 A target marker represents an intended destination. It is not itself an object to touch. Food can be sensed and captured; obstacles constrain movement but cannot be grasped.
 
@@ -66,7 +69,5 @@ Distances are measured in screen pixels, and movement takes place in a flat, two
 Sensing strips stand in for individual suckers. A completed grasp becomes a rigid attachment rather than a detailed simulation of wrapping and friction. Arms and held food are checked against explicit obstacles, but the arms can cross one another and the body.
 
 Local control does not guarantee a solution. Tight bends, unreachable targets or crowded obstacles can leave an arm blocked even when a different route might exist. The system favours holding its pose over forcing a crossing.
-
-The central controller does not yet choose between competing opportunities, rank food sources or plan coordinated movements. When two arms complete a claim on the same food in one update, a fixed ordering resolves ownership. This is a consistency rule, not a sophisticated decision about priorities.
 
 These simplifications keep the central question observable: how far can understandable local rules take a system before it needs more central coordination?
