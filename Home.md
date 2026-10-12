@@ -76,6 +76,6 @@ Sensing strips stand in for individual suckers. A completed grasp becomes a rigi
 
 Local control does not guarantee a solution. Tight bends, unreachable targets or crowded obstacles can leave an arm blocked even when a different route might exist. The system favours holding its pose over forcing a crossing.
 
-For a practical starting point, see [Scenarios](Scenarios) and try changing one variable at a time.
+For a practical starting point, see [Scenarios](https://github.com/davewalker5/OctopusController/wiki/Scenarios) and try changing one variable at a time.
 
 These simplifications keep the central question observable: how far can understandable local rules take a system before it needs more central coordination?
