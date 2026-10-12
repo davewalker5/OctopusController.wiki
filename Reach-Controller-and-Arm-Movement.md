@@ -1,5 +1,3 @@
-# Reach Controller and Arm Movement
-
 An arm reaches through repeated small adjustments. Its tip receives the destination, neighbouring segments exchange requests, and each joint turns within its limits. Sensing, obstacle steering and grasping build on the same connected geometry.
 
 The equations below describe the current geometric model. They do not attempt to reproduce muscle forces or octopus neurobiology. Each equation is followed by an explanation of what it means for the visible arm.
