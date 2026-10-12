@@ -124,7 +124,7 @@ The simulation provides a simplified experimental framework for exploring aspect
 
 ## Beyond the five demonstrations
 
-The original five demonstrations introduce movement, sensing, avoidance and grasping. The current controller also explores local hazard recoil, escalation to central control and deterministic conflict resolution. These additions are best explored through the dedicated [Hazards, Recoil and Conflict Resolution](Hazards-Recoil-and-Conflict-Resolution.md) guide and its scenarios. For a combined movement-and-grasping example, see [Behaviour Showcase](Behaviour-Showcase.md).
+The original five demonstrations introduce movement, sensing, avoidance and grasping. The current controller also explores local hazard recoil, escalation to central control and deterministic conflict resolution. These additions are best explored through the dedicated [Hazards, Recoil and Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Hazards-Recoil-and-Conflict-Resolution) guide and its scenarios. For a combined movement-and-grasping example, see [Behaviour Showcase](https://github.com/davewalker5/OctopusController/wiki/Behaviour-Showcase).
 
 ## Scope and Limitations
 
