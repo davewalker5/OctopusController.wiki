@@ -188,3 +188,16 @@ In an unedited extended reef run, Arms 1 and 4 capture food at about **1.53** an
 The later scene is not a successful collection of every meal. Arms 1 and 4 become idle, several other arms can become blocked, and Arm 8 can keep yielding to Arm 7. Arm 3 clears its mild hazard but can remain blocked outside it. Repeated encounters are possible when retained reach tasks resume.
 
 For a demonstration, watch the opening sequence at normal speed, then increase playback speed. Desktop **V** cycles 1×, 2×, 4× and 8×; the browser has a **Playback speed** selector. Both run more unchanged **1/120-second** simulation ticks, preserving event order and simulated timing rather than changing arm dynamics. Single-step remains one tick at any speed.
+
+## Implementation map and related reading
+
+| Python module                      | Web equivalent          | Responsibility                                                      |
+| ---------------------------------- | ----------------------- | ------------------------------------------------------------------- |
+| `hazards.py`                       | `hazards.js`            | Segment-local observations, recoil and steering.                    |
+| `escalation.py`                    | `escalation.js`         | Exposure episodes, signals and central reported knowledge.          |
+| `conflicts.py`                     | `conflicts.js`          | Fixed priorities and deterministic resource claims.                 |
+| `organism.py`                      | `organism.js`           | Sensing/reporting order, application of decisions, grips and tasks. |
+| `model.py`                         | `model.js`              | Constrained movement and safe recovery attempts.                    |
+| `activity.py`, `view.py`, `app.py` | UI in `app.js` and HTML | Desktop significant-event history and interface presentation.       |
+
+See [Central Controller](https://github.com/davewalker5/OctopusController/wiki/Central-Controller) for task assignment, [Reach Controller and Arm Movement](https://github.com/davewalker5/OctopusController/wiki/Reach-Controller-and-Arm-Movement) for the movement rules, and [Architecture](https://github.com/davewalker5/OctopusController/wiki/Architecture) for the wider code structure.
