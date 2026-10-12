@@ -88,7 +88,9 @@ All arms advance using the same simulation timestep. The central controller visi
 
 When food is captured, its identity becomes unavailable to later claims. If multiple claims would complete in the same update, the first completed claim in arm order wins. When an arm encounters more than one eligible food object, object identity gives a deterministic order for considering candidates.
 
-These rules answer “who owns this object now?” They do not answer “which arm ought to get it?” Evaluating urgency, reward, conflicting objectives or collaborative behaviour remains outside the current model.
+In the Phase 3 model, arbitration occurs before movement, using compact arm intentions and reported hazards. Withdrawal has priority 100, local avoidance 80, grip 60, reaching 50, incidental discovery 20 and idle 0. Shared food or coordinate targets favour existing ownership, then an eligible incumbent on the same resource, then the lowest arm number. Losers enter Yielding without losing their assignments. The final ownership check remains a safeguard against duplicate attachments.
+
+A reported P100 hazard at or above the configured critical severity (0.95 by default) requests retreat from every arm. The fixed body does not move: each arm computes its own retreat locally. Withdrawal releases food in place; interrupted carries are abandoned, while ordinary reach assignments resume after clearance. Named-food tasks retain their identity and ignore incidental discoveries. The interfaces display priorities, reasons, recent conflict outcomes and safety-release counts. Reward-based food ranking and coordinated route planning remain outside the model.
 
 ## Where central control stops
 
@@ -96,4 +98,4 @@ There is no central search for a collision-free route. Obstacle steering is loca
 
 Capture decisions originate from adjacent contact within an arm. The central layer records the result and prevents duplicate ownership. It does not prescribe which joint must curl to make the capture happen.
 
-Refer to Reach Controller and Arm Movement for the local rules and their limits. Architecture explains how these responsibilities are separated in the program.
+See [Reach Controller and Arm Movement](https://github.com/davewalker5/OctopusController/wiki/Reach-Controller-and-Arm-Movement) for local rules and their limits, [Hazards, Recoil and Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Hazards-Recoil-and-Conflict-Resolution) for the arbitration rules, and [Architecture](https://github.com/davewalker5/OctopusController/wiki/Architecture) for the implementation.
