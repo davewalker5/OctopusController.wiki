@@ -44,4 +44,4 @@ A 15-second simulation check confirmed that:
 - Arm 1 progressed through food contact, Grasping and Holding.
 - Exactly one capture occurred, after Arm 3 had reached its target.
 
-The scenario does not automatically carry food after capture. Holding is its final state. See [Scenarios](Scenarios.md) for a guide to the available setups. Consult the repository’s scenario documentation for accepted fields, units and parameter ranges.
+The scenario does not automatically carry food after capture. Holding is its final state. See [Scenarios](https://github.com/davewalker5/OctopusController/wiki/Scenarios) for a guide to the available setups. Consult the repository’s scenario documentation for accepted fields, units and parameter ranges.
