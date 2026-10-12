@@ -1,4 +1,6 @@
-This project explores a simple question: how much central control is necessary when the parts of a system can make useful decisions locally?
+This project explores a simple question:
+
+> How much central control is necessary when the parts of a system can make useful decisions locally?
 
 The simulation takes inspiration from an octopus: a central body has eight arms, and each arm can work towards its own objective. The central controller assigns intentions, such as reaching a position. The arm works out how its connected segments should move, responds to nearby obstacles, and can capture food through local contact.
 
@@ -32,7 +34,7 @@ The diagram follows one arm. The same arrangement is repeated across all eight a
 
 ## What the simulation demonstrates
 
-The current experiment combines six capabilities:
+The current experiment combines nine capabilities:
 
 1. **Articulated reaching.** An arm is a chain of fixed-length segments with limited relative bends
 2. **Local segment control.** Requests travel between neighbours instead of every joint aiming the distant tip directly at the target
@@ -40,9 +42,9 @@ The current experiment combines six capabilities:
 4. **Local sensing.** Segments detect contact with circular food and obstacle objects
 5. **Obstacle avoidance.** Nearby obstacles redirect local requests, while a separate movement check rejects unsafe crossings
 6. **Grasping and carrying.** Sustained adjacent food contacts establish a hold. The arm can carry the object, retract towards the body, or release it
-6. **Local Hazards and Recoil** - detection of hazards by the arms with recoil interrupting local reaching
-7. **Escalation** - priority signalling of hazards with escalation to the central controller
-8. **Conflict resolution** — explicit priorities for safety, grip, shared targets and incidental discoveries
+7. **Local hazards and recoil.** Arms detect nearby hazards and can interrupt reaching to recoil or steer away.
+8. **Hazard escalation.** Significant threats are reported to central control, potentially triggering withdrawal.
+9. **Conflict resolution.** Explicit priorities resolve competing safety responses, grips, shared targets and incidental discoveries.
 
 A target marker represents an intended destination. It is not itself an object to touch. Food can be sensed and captured; obstacles constrain movement but cannot be grasped.
 
@@ -60,7 +62,11 @@ Useful experiments include:
 - Placing an obstacle across a reach, then moving it away from a blocked arm.
 - Asking an arm to carry food through a gap wide enough for the arm but too narrow for the object.
 
-Refer to Central Controller for the distinction between assigning a task and carrying it out. Reach Controller and Arm Movement explains the movement and contact rules, including their mathematics. Architecture describes how the program represents these ideas.
+Continue with [Demonstrations](Demonstrations.md) for the progression of capabilities and [Behaviour Showcase](Behaviour-Showcase.md) for a guided run.
+
+[Central Controller](Central-Controller.md) explains task assignment, [Reach Controller and Arm Movement](Reach-Controller-and-Arm-Movement.md) develops the movement and contact rules, and [Hazards, Recoil and Conflict Resolution](Hazards-Recoil-and-Conflict-Resolution.md) covers safety and competing intentions.
+
+[Architecture](Architecture.md) describes the implementation.
 
 ## What the model deliberately simplifies
 
@@ -69,5 +75,7 @@ Distances are measured in screen pixels, and movement takes place in a flat, two
 Sensing strips stand in for individual suckers. A completed grasp becomes a rigid attachment rather than a detailed simulation of wrapping and friction. Arms and held food are checked against explicit obstacles, but the arms can cross one another and the body.
 
 Local control does not guarantee a solution. Tight bends, unreachable targets or crowded obstacles can leave an arm blocked even when a different route might exist. The system favours holding its pose over forcing a crossing.
+
+For a practical starting point, see [Scenarios](Scenarios.md) and try changing one variable at a time.
 
 These simplifications keep the central question observable: how far can understandable local rules take a system before it needs more central coordination?
