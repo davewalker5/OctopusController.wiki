@@ -1,3 +1,5 @@
+# Reach Controller and Arm Movement
+
 An arm reaches through repeated small adjustments. Its tip receives the destination, neighbouring segments exchange requests, and each joint turns within its limits. Sensing, obstacle steering and grasping build on the same connected geometry.
 
 The equations below describe the current geometric model. They do not attempt to reproduce muscle forces or octopus neurobiology. Each equation is followed by an explanation of what it means for the visible arm.
@@ -399,4 +401,6 @@ flowchart TD
 
 The diagram groups the rules conceptually. A held arm with no movement assignment stays still, and a grasping arm pauses movement while contact matures. Obstacle steering is considered both when forming local requests and when applying turns from updated attachments.
 
-The result is useful reaching, contact and capture without central segment-by-segment instructions. It remains a deliberately limited model: no arm-to-arm collision response, no body motion, no muscle physics and no guarantee that local rules will discover every possible route.
+The result is target-directed reaching, contact and capture without central segment-by-segment instructions. It remains a deliberately limited model: no arm-to-arm collision response, no body motion, no muscle physics and no guarantee that local rules will discover every possible route.
+
+For hazard-driven changes to these local requests, see [Hazards, Recoil and Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Hazards-Recoil-and-Conflict-Resolution).
