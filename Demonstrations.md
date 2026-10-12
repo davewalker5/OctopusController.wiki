@@ -48,13 +48,13 @@ In an octopus, the central nervous system interacts with substantial neural circ
 
 The third demonstration introduces local environmental sensing.
 
-Rather than relying exclusively on predefined movement targets, individual arms can respond to information concerning nearby objects.
+Rather than relying exclusively on predefined movement targets, individual arms can respond to local contact with nearby objects. This is contact sensing, not long-range food detection.
 
 This is an important step towards modelling behaviour in which the environment influences how an arm moves.
 
 This demonstration illustrates:
 
-- Detection of objects within a local sensing region
+- Contact detection along each segment’s sensing strip
 - Arm responses informed by nearby environmental features
 - The interaction between sensory information and movement control
 
@@ -88,7 +88,7 @@ Obstacle avoidance is particularly relevant to flexible appendages because the a
 
 The fifth demonstration extends the controller from positioning an arm to interacting with an object.
 
-An arm approaches a target and changes its configuration to produce a grasping movement.
+An arm approaches food and establishes a grip when two adjacent segments maintain eligible contact for the required interval. The model represents the resulting grip as an attachment, not a physical simulation of sucker adhesion or friction.
 
 This demonstration illustrates:
 
@@ -100,7 +100,7 @@ This demonstration illustrates:
 
 Grasping requires movement to be organised around an interaction with the environment, rather than merely achieving a particular position.
 
-It also provides a foundation for future experiments involving contact feedback, adaptive gripping and cooperation between multiple arms.
+It also provides a foundation for investigating carrying and the interaction between grasping, safety responses and competing tasks. Cooperative lifting is not currently modelled.
 
 ---
 
@@ -121,6 +121,10 @@ The progression illustrates how additional capabilities can be built upon a rela
 Of particular interest is the relationship between central coordination and local control. In biological octopuses, the nervous system distributes substantial sensory processing and motor control throughout the arms.
 
 The simulation provides a simplified experimental framework for exploring aspects of this organisation.
+
+## Beyond the five demonstrations
+
+The original five demonstrations introduce movement, sensing, avoidance and grasping. The current controller also explores local hazard recoil, escalation to central control and deterministic conflict resolution. These additions are best explored through the dedicated [Hazards, Recoil and Conflict Resolution](Hazards-Recoil-and-Conflict-Resolution.md) guide and its scenarios. For a combined movement-and-grasping example, see [Behaviour Showcase](Behaviour-Showcase.md).
 
 ## Scope and Limitations
 
