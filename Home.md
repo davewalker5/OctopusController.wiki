@@ -67,13 +67,13 @@ Reading about distributed control is one thing; watching the individual arms res
 
 The desktop application and browser-based **Octopus Explorer** allow you to:
 
-- assign destinations to individual arms;
-- inspect arm state and local sensing;
-- reposition food, obstacles and hazards;
-- change arm movement parameters;
-- pause the simulation;
-- advance it one step at a time;
-- load reproducible experimental scenarios.
+- Assign destinations to individual arms
+- Inspect arm state and local sensing
+- Reposition food, obstacles and hazards
+- Change arm movement parameters
+- Pause the simulation
+- Advance it one step at a time
+- Load reproducible experimental scenarios
 
 A few experiments worth trying:
 
