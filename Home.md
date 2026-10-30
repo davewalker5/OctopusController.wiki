@@ -1,81 +1,124 @@
-This project explores a simple question:
+An octopus has eight extraordinarily flexible arms and an unusual nervous system, with substantial neural processing taking place outside its central brain. How, then, does it coordinate all those arms without prescribing every detail of their movement?
 
-> How much central control is necessary when the parts of a system can make useful decisions locally?
+That question provided the starting point for **Octopus Controller**, a computational experiment exploring how individual arms can pursue objectives through local movement rules, sensory contact and responses to their surroundings.
 
-The simulation takes inspiration from an octopus: a central body has eight arms, and each arm can work towards its own objective. The central controller assigns intentions, such as reaching a position. The arm works out how its connected segments should move, responds to nearby obstacles, and can capture food through local contact.
+The model is deliberately simplified. It is not an attempt to reproduce octopus neurophysiology, nor to claim that an octopus moves according to these particular algorithms.
 
-The aim is to make this division of responsibility visible and understandable. It is a computational experiment, not a biologically exact reproduction of an octopus nervous system.
+Instead, it provides a way to investigate a broader question:
 
-## Intention and execution
+> How much central control is necessary when the parts of a system can make useful adjustments locally?
 
-An instruction such as “reach that position” says what should happen without prescribing every joint angle. The arm turns that intention into movement through repeated exchanges between neighbouring segments.
+## Intention and Movement
 
-This creates three levels of responsibility:
+Imagine asking one arm to reach a particular position.
 
-| Level                 | Responsibility                                                | Example                                                                        |
-| --------------------- | ------------------------------------------------------------- | ------------------------------------------------------------------------------ |
-| Central controller    | Assign an objective to an arm and receive significant reports | Ask Arm 3 to reach a position                                                  |
-| Individual arm        | Manage its own activity, contact and grasp state              | Continue reaching, or establish a grip on food                                 |
-| Neighbouring segments | Make small adjustments within local movement limits           | Request a different attachment position from the next segment towards the body |
+That instruction describes an **intention**, but it says nothing about the angles of the arm's individual segments, how those segments should negotiate an obstacle, or what should happen if the arm encounters something unexpected.
+
+In Octopus Controller, those responsibilities are separated.
+
+A central controller gives an arm its objective, while the arm's local controller works out how its connected segments should move. Nearby obstacles can modify movement requests, hazards can provoke local recoil, and sustained contact with food can initiate a grasp without a separate central instruction.
+
+The arrangement can be understood at three levels:
+
+| Level                 | Responsibility                                                     | Example                                                                   |
+| --------------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Central controller    | Assign objectives to arms and receive significant reports          | Ask Arm 3 to reach a position                                             |
+| Individual arm        | Manage its movement, contact, grasping and local behavioural state | Continue reaching, recoil from a hazard or establish a grip               |
+| Neighbouring segments | Exchange movement requests and obey local limits                   | Ask the next segment towards the body for a different attachment position |
+
+The same arrangement applies to all eight arms. One arm can hold food while another reaches past an obstacle, another recoils from a hazard and several others remain idle. They operate independently within a shared environment, although the simulation still needs common rules for concerns such as ownership of captured food and conflicts between competing priorities.
 
 ```mermaid
 flowchart TD
     Objective["High-level objective"] --> Central["Central controller"]
-    Central --> Arm["An independently controlled arm"]
-    Arm --> Local["Neighbouring segments exchange requests"]
-    Local --> Movement["Small constrained movements"]
-    Environment["Food and obstacles"] --> Local
-    Movement --> Contact["Local contact and capture"]
-    Contact --> Report["Successful capture report"]
-    Report --> Central
+    Central --> Arm["Individual arm"]
+    Arm --> Local["Local movement and sensing"]
+    Local --> Movement["Constrained movement"]
+    Environment["Food, obstacles and hazards"] --> Local
+    Local --> Reports["Significant local reports"]
+    Reports --> Central
+    Central --> Arbitration["Conflict resolution when required"]
+    Arbitration --> Arm
 ```
 
-The diagram follows one arm. The same arrangement is repeated across all eight arms, so one can hold food while another reaches and another remains idle.
+The diagram follows the flow of responsibility rather than every implementation detail. The important idea is that the central controller specifies what an arm should try to achieve, while the arm determines how to attempt it.
 
-## What the simulation demonstrates
+## What Can the Controller Do?
 
-The current experiment combines nine capabilities:
+The simulation combines a number of behaviours, building from movement towards increasingly rich interaction with the environment:
 
-1. **Articulated reaching.** An arm is a chain of fixed-length segments with limited relative bends
-2. **Local segment control.** Requests travel between neighbours instead of every joint aiming the distant tip directly at the target
-3. **Independent arms.** Each arm has its own objective, geometry and local state
-4. **Local sensing.** Segments detect contact with circular food and obstacle objects
-5. **Obstacle avoidance.** Nearby obstacles redirect local requests, while a separate movement check rejects unsafe crossings
-6. **Grasping and carrying.** Sustained adjacent food contacts establish a hold. The arm can carry the object, retract towards the body, or release it
-7. **Local hazards and recoil.** Arms detect nearby hazards and can interrupt reaching to recoil or steer away.
-8. **Hazard escalation.** Significant threats are reported to central control, potentially triggering withdrawal.
-9. **Conflict resolution.** Explicit priorities resolve competing safety responses, grips, shared targets and incidental discoveries.
+| Behaviour             | Description                                                                                                                   |
+| --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
+| Flexible reaching     | Each arm consists of connected, fixed-length segments with limits on how sharply neighbouring segments can bend               |
+| Local control         | Movement requests pass between neighbouring segments rather than every joint independently aiming at the distant target       |
+| Independent arms      | Each of the eight arms maintains its own objective, geometry and activity state                                               |
+| Contact sensing       | Segments detect local contact with food and environmental features                                                            |
+| Obstacle avoidance    | Nearby obstacles alter local movement, while a separate safety check rejects movements that would pass through solid geometry |
+| Hazard response       | Hazardous regions remain physically accessible, but local detection can provoke avoidance or recoil                           |
+| Hazard escalation     | Significant or sustained encounters can be reported beyond the arm and may request withdrawal                                 |
+| Conflict resolution   | Fixed priorities arbitrate incompatible safety responses, grips, shared targets and incidental discoveries                    |
+| Grasping and carrying | Sustained contact with food can establish a grip; the arm can then hold, carry, retract with or release the object            |
 
-A target marker represents an intended destination. It is not itself an object to touch. Food can be sensed and captured; obstacles constrain movement but cannot be grasped.
+These capabilities are described in more detail throughout the Wiki.
 
-## Watching the experiment
+## Explore the Simulation
 
-The initial scene gives the arms separate reach objectives. Arm 1 encounters food and can capture it. Arm 3 has an obstacle across its normal approach and demonstrates a detour. Other arms continue their own movements.
+Reading about distributed control is one thing; watching the individual arms respond to a changing environment makes the idea considerably easier to investigate.
 
-An arm's colour and number identify its target and status. Selecting an arm reveals its settings and sensing information. Targets and environmental objects can be moved to explore different arrangements. Pause and single-step make it possible to inspect movement and contact without relying on real-time observation alone.
+The desktop application and browser-based **Octopus Explorer** allow you to:
 
-Useful experiments include:
+- assign destinations to individual arms;
+- inspect arm state and local sensing;
+- reposition food, obstacles and hazards;
+- change arm movement parameters;
+- pause the simulation;
+- advance it one step at a time;
+- load reproducible experimental scenarios.
 
-- Moving one target while watching whether the other arms change their behaviour.
-- Varying segment count, length, bend limit or turning speed.
-- Placing food so only one segment touches it, then moving it to touch two adjacent segments.
-- Placing an obstacle across a reach, then moving it away from a blocked arm.
-- Asking an arm to carry food through a gap wide enough for the arm but too narrow for the object.
+A few experiments worth trying:
 
-Continue with [Demonstrations](https://github.com/davewalker5/OctopusController/wiki/Demonstrations) for the progression of capabilities and [Behaviour Showcase](https://github.com/davewalker5/OctopusController/wiki/Behaviour-Showcase) for a guided run.
+- Move one arm's target and see whether the other arms continue pursuing their own objectives
+- Change the number of segments, their length, bend limit or turning speed and observe how the character of the reach changes
+- Place food where only one segment touches it, then move it until two adjacent segments can maintain contact
+- Put an obstacle in the path of a reach and observe whether local steering can negotiate a route around it
+- Place a hazard between an arm and its target and compare the recoil with ordinary obstacle avoidance
+- Try carrying food through a gap that is wide enough for the arm but too narrow for the object
+- Create situations in which two arms compete for the same resource and observe which one yields
 
-[Central Controller](https://github.com/davewalker5/OctopusController/wiki/Central-Controller) explains task assignment, [Reach Controller and Arm Movement](https://github.com/davewalker5/OctopusController/wiki/Reach-Controller-and-Arm-Movement) develops the movement and contact rules, and [Hazards, Recoil and Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Hazards-Recoil-and-Conflict-Resolution) covers safety and competing intentions.
+The _Demonstrations_ page develops the controller's capabilities step by step, while _Behaviour Showcase_ brings several of them together in a single reproducible experiment.
 
-[Architecture](https://github.com/davewalker5/OctopusController/wiki/Architecture) describes the implementation.
+## What the Simulation Does Not Attempt to Reproduce
 
-## What the model deliberately simplifies
+The simulated octopus occupies a flat, two-dimensional world.
 
-Distances are measured in screen pixels, and movement takes place in a flat, two-dimensional world. The body and arm attachments remain fixed. Segments do not stretch, and reaching is geometric rather than a simulation of muscles, water resistance or tissue forces.
+Its central body and arm attachment points remain fixed. Arm segments retain their lengths, and the geometry does not simulate muscle forces, tissue deformation or water resistance.
 
-Sensing strips stand in for individual suckers. A completed grasp becomes a rigid attachment rather than a detailed simulation of wrapping and friction. Arms and held food are checked against explicit obstacles, but the arms can cross one another and the body.
+Contact sensing acts as a simplified stand-in for the far richer sensory capabilities of real octopus arms.
 
-Local control does not guarantee a solution. Tight bends, unreachable targets or crowded obstacles can leave an arm blocked even when a different route might exist. The system favours holding its pose over forcing a crossing.
+Grasping creates a rigid attachment once the model's contact conditions are met; it does not simulate sucker adhesion, gripping pressure, friction or continuous wrapping.
 
-For a practical starting point, see [Scenarios](https://github.com/davewalker5/OctopusController/wiki/Scenarios) and try changing one variable at a time.
+Arms can cross one another and the body because arm-to-arm collision handling is not currently included.
 
-These simplifications keep the central question observable: how far can understandable local rules take a system before it needs more central coordination?
+Local control also does not guarantee that a route will be found.
+
+A target may be out of reach, an arm may be unable to bend sufficiently, an obstacle may leave it blocked, or a withdrawal request may be impossible to complete safely even though a different path might exist.
+
+Hazards are computationally aversive regions rather than models of pain or subjective experience, and conflict resolution uses explicit fixed priorities rather than learned biological decision-making.
+
+These are deliberate boundaries.
+
+By keeping the rules relatively straightforward, the experiment makes it easier to see what local control achieves — and where it begins to need wider coordination.
+
+## Where to Go Next
+
+A useful path through the documentation is:
+
+1. [Central Controller](https://github.com/davewalker5/OctopusController/wiki/Central-Controller)
+2. [Reach Controller and Arm Movement](https://github.com/davewalker5/OctopusController/wiki/Reach-Controller-and-Arm-Movement)
+3. [Hazards and Local Avoidance](https://github.com/davewalker5/OctopusController/wiki/Hazards-and-Local-Avoidance)
+4. [Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Conflict-Resolution)
+5. [Demonstrations](https://github.com/davewalker5/OctopusController/wiki/Demonstrations)
+6. [Behaviour Showcase](https://github.com/davewalker5/OctopusController/wiki/Behaviour-Showcase)
+7. [Architecture](https://github.com/davewalker5/OctopusController/wiki/Architecture)
+
+The [Scenarios](https://github.com/davewalker5/OctopusController/wiki/Scenarios) documentation provides the practical format for creating repeatable experiments of your own.
