@@ -1,404 +1,278 @@
-An arm reaches through repeated small adjustments. Its tip receives the destination, neighbouring segments exchange requests, and each joint turns within its limits. Sensing, obstacle steering and grasping build on the same connected geometry.
+How can an octopus-inspired arm reach towards an object without a central controller calculating the position of every part of it?
 
-The equations below describe the current geometric model. They do not attempt to reproduce muscle forces or octopus neurobiology. Each equation is followed by an explanation of what it means for the visible arm.
+This is the question behind the reach controller. **The central controller supplies an objective, but movement is worked out locally along the arm.** Neighbouring segments exchange requests, joints turn within limits, and contact with the environment can change what happens next.
 
-## Coordinates and notation
+The model is deliberately geometric. It does not simulate muscles, tissue forces or the actual neural circuitry of an octopus. What it does offer is a way to investigate how a chain of simple, constrained movements can produce useful reaching, obstacle avoidance and grasping.
 
-The origin is at the upper-left of the world. Positions increase to the right and downwards, so a positive angle turns clockwise on the screen. Distances are in pixels, angles in radians and time in simulation seconds. Degrees are used only for some display labels.
+## An Arm Made of Connected Segments
 
-| Symbol   | Meaning                                                                          |
-| -------- | -------------------------------------------------------------------------------- |
-| N        | Number of segments                                                               |
-| L        | Fixed length of each segment in one arm                                          |
-| p₀ to pₙ | Joint positions, from the fixed base to the tip                                  |
-| αᵢ       | Bend of segment i relative to its parent; α₁ is the freely rotating base heading |
-| θᵢ       | Absolute heading of segment i                                                    |
-| b        | Maximum permitted relative bend                                                  |
-| ω        | Maximum change in a joint angle per second                                       |
-| Δt       | Duration of one update                                                           |
-| t        | Target position for the tip                                                      |
-| c, R     | Centre and radius of an environmental object                                     |
+Each simulated arm consists of a chain of segments of fixed length. One end is attached to the body; the other is the arm's tip. A segment can change its angle relative to its neighbour, but only within a permitted range. The first segment can rotate freely about its attachment to the body.
 
-Segments in the explanation are numbered 1 through N. Segment i connects the preceding joint to joint i. Bold symbols in the equations are positions or vectors, with horizontal and vertical components.
+The important consequence is that the arm cannot simply place its tip wherever it likes. Every proposed movement must preserve the connections and lengths of the segments, respect the bending limits, and avoid turning a joint too quickly.
 
-Two small operations recur throughout the explanation:
+The geometry can be expressed quite simply. If each segment has length _L_, its next joint position is found by moving that distance from the previous joint in the segment's current direction:
 
-$$
-\mathrm{clip}(x,a,b)=\min\bigl(b,\max(a,x)\bigr)
-$$
+<p>
+<img src="https://github.com/davewalker5/OctopusController/blob/main/images/vector-diagram.png" alt="Joint Position Vector Diagram">
+</p>
 
-Clipping keeps a number between a lower and an upper limit. A requested turn larger than the limit is reduced to the limit, rather than allowed to overshoot it.
+Here, _p<sub>i</sub>_ is the position of joint _i_, and _θ<sub>i</sub>_ is the direction of its segment.
 
-$$
-\mathrm{wrap}(x)=((x+\pi)\bmod 2\pi)-\pi
-$$
+The simulator builds the arm from the fixed base outwards, ensuring that the segments stay connected rather than allowing individual joint positions to drift apart, and each arm begins with a gentle curve since a completely straight arm trying to reach a nearer point along its own axis has no obvious direction in which to fold, a slight initial bend providing a consistent starting direction.
 
-Wrapping expresses an angle between minus π and π. It chooses the short turn across the boundary between those two equivalent directions: changing from 179 degrees to minus 179 degrees needs a turn of only 2 degrees.
+## How a Reach Request Travels Along the Arm
 
-## Building a connected arm
+This is the central idea of the local controller.
 
-The heading of each segment is the sum of all bends from the base to that segment:
+When an arm receives an instruction to reach a position, **the external target is supplied only to the final segment at the tip of the arm**. The rest of the arm is not given the target directly, and the central controller does not calculate a complete set of joint angles that would place the tip there. Instead, control works progressively along the arm.
 
-$$
-\theta_i=\sum_{j=1}^{i}\alpha_j,
-\qquad
-\mathbf{u}(\theta)=
-\begin{pmatrix}\cos\theta\\\sin\theta\end{pmatrix}
-$$
+The final segment asks a simpler local question:
 
-The vector u points one unit in the chosen direction. Multiplying it by the segment length gives the displacement from one joint to the next:
+> Where would I like my attachment point to be in order to move my endpoint towards the target?
 
-$$
-\mathbf{p}_i=\mathbf{p}_{i-1}+L\mathbf{u}(\theta_i),
-\qquad i=1,\ldots,N
-$$
+Here, the **attachment point** is simply the point where that segment joins the neighbouring segment closer to the body. A segment has two ends:
 
-Starting from the fixed base, this rule constructs the whole chain. Connections and segment lengths remain exact because positions are rebuilt from angles; individual points are not allowed to drift independently.
-
-```mermaid
-flowchart LR
-    Base["Fixed base"] --> S1["Segment 1"]
-    S1 --> S2["Segment 2"]
-    S2 --> More["Further connected segments"]
-    More --> Tip["Final segment and tip"]
+```text
+       ●================●
+  attachment         endpoint
+     point
 ```
 
-The initial arm has a gentle curve. A perfectly straight chain aimed towards a closer point on the same line has no obvious preferred folding direction. A small consistent bend breaks that symmetry without random motion.
+For the final segment, the endpoint is the arm tip and its attachment point is the joint connecting it to the previous segment.
 
-## Reaching by neighbour requests
+If the final segment wants its endpoint to move towards the external target while keeping its own length fixed, then one way to achieve that is to ask for its attachment point to be repositioned appropriately. That requested attachment position is then passed to the neighbouring segment closer to the body.
 
-A segment does not continually calculate how the distant tip should move. It receives a requested endpoint from its immediate neighbour towards the tip. In response, it asks its neighbour towards the base for a useful attachment position.
+From that neighbouring segment's point of view, the requested attachment position becomes the place where **its own endpoint** should ideally move.
 
-Let qᵢ be the attachment position requested by segment i. Let φᵢ be the absolute heading proposed with that request. The endpoint goal for segment i is:
+It can then ask the same question of its own attachment point:
 
-$$
-\mathbf{e}_i=
-\begin{cases}
-\mathbf{q}_{i+1}^{\mathrm{old}}, & i<N,\\
-\mathbf{t}, & i=N.
-\end{cases}
-$$
+> Where would my attachment point need to be in order to move my endpoint towards the requested position?
 
-Only the final segment receives the actual target. Every other segment reads the previous update's message from its neighbour. New requests are saved for the next update, so information moves back by one neighbour link per update rather than instantly crossing the entire chain.
+The same process continues along the chain:
 
-```mermaid
-flowchart RL
-    Target["Target"] --> Last["Last segment"]
-    Last -->|"Requested attachment"| Previous["Previous segment"]
-    Previous -->|"Requested attachment"| Earlier["Earlier segments"]
-    Earlier --> First["Base-side segment"]
+```text
+External target position
+        ↓
+Final segment endpoint
+        │
+        │ asks for a useful position
+        │ for its attachment point
+        ↓
+Previous segment endpoint
+        │
+        │ asks for a useful position
+        │ for its attachment point
+        ↓
+Earlier segment
+        │
+        ↓
+...
+        ↓
+Base-side segment
 ```
 
-Before using an endpoint goal, a segment may redirect it around a nearby obstacle. That redirection is described later. Call the resulting local endpoint goal gᵢ.
+The important distinction is that **the original reach target is not broadcast to every segment**. Instead, each segment receives a local positional request from its neighbour farther towards the tip and generates another local request for its neighbour towards the body.
 
-The segment first measures the direction from its current attachment towards that goal:
+The global reaching problem is therefore transformed into a chain of smaller neighbouring relationships:
 
-$$
-\beta_i=\mathrm{atan2}
-\left(g_{i,y}-p_{i-1,y},\ g_{i,x}-p_{i-1,x}\right)
-$$
-
-The two-argument angle function finds a heading in any direction, including directly above or below the joint. If the two positions coincide, there is no direction to measure, so the existing heading is retained.
-
-For a segment with a neighbour towards the tip, the proposed heading also respects that neighbour's proposed bend:
-
-$$
-\phi_i^{\mathrm{new}}=
-\phi_{i+1}^{\mathrm{old}}+
-\mathrm{clip}
-\left(
-\mathrm{wrap}(\beta_i-\phi_{i+1}^{\mathrm{old}}),-b,b
-\right)
-$$
-
-The final segment has no next neighbour, so its proposed heading is simply βᵢ. Constraining the other proposals prevents neighbours repeatedly asking for a fold their bend limits cannot allow.
-
-The requested attachment is one segment length backwards from the endpoint goal:
-
-$$
-\mathbf{q}_i^{\mathrm{new}}=
-\mathbf{g}_i-L\mathbf{u}(\phi_i^{\mathrm{new}})
-$$
-
-This is a request, not a command to move a joint there immediately. The fixed base, neighbouring constraints and speed limits may prevent it being fulfilled exactly.
-
-## Turning gradually
-
-After exchanging requests, actual movement is considered from the base towards the tip. Each segment receives the attachment produced by its already-considered parent. The local obstacle check is repeated from that attachment because it may have moved.
-
-Let sᵢ be this attachment and θₚ the parent's proposed absolute heading. At the base, θₚ is zero. The desired relative angle and the remaining angular error are:
-
-$$
-\widehat{\alpha}_i=
-\mathrm{atan2}(g_{i,y}-s_{i,y},\ g_{i,x}-s_{i,x})-\theta_p
-$$
-
-$$
-\varepsilon_i=\mathrm{wrap}(\widehat{\alpha}_i-\alpha_i)
-$$
-
-Subtracting the parent heading converts a direction in the world into a bend relative to the parent. The error describes how far the joint would need to turn to point at its current local goal.
-
-Small errors are eased towards zero, and large turns are limited by speed:
-
-$$
-\delta_i=
-\mathrm{clip}
-\left(
-\varepsilon_i\left(1-e^{-k\Delta t}\right),
--\omega\Delta t,\omega\Delta t
-\right),
-\qquad k=20\ \mathrm{s}^{-1}
-$$
-
-Easing avoids repeatedly overshooting requests that are still changing as messages travel between neighbours. The speed limit bounds each joint's change, even when the requested direction is far away.
-
-For joints other than the base:
-
-$$
-\alpha_i^{\mathrm{trial}}=
-\mathrm{clip}(\alpha_i+\delta_i,-b,b),
-\qquad i>1
-$$
-
-The base instead wraps its heading and can rotate freely. If its goal coincides with its attachment, a segment makes no new turn. These trial angles become the actual pose only if the obstacle movement check accepts them.
-
-Ordinary arrival means that the tip lies within two pixels of the target. Movement can still be required when obstacle contact needs resolving. A target outside the total length cannot be reached:
-
-$$
-\|\mathbf{p}_N-\mathbf{t}\|\leq 2
-\quad\text{is the arrival tolerance,}
-\qquad
-\|\mathbf{t}-\mathbf{p}_0\|>NL
-\quad\text{is beyond total reach.}
-$$
-
-Being inside the total length does not guarantee a solution: bend limits and obstacles can still prevent reaching.
-
-The simulation uses 120 updates per second. That also fixes the request propagation rate at 120 neighbour links per simulated second. Changing the update rate would change that delay; it is not just a drawing preference.
-
-## Sensing objects along a segment
-
-A sensing strip covers each segment with a radius of three pixels, including rounded coverage around both ends. A circular object touches the strip when its centre lies within the sum of the object radius and the sensing radius.
-
-To measure that distance, first find the closest point on the segment. Let a and z be its endpoints, and v the vector from a to z:
-
-$$
-\mathbf{v}=\mathbf{z}-\mathbf{a},
-\qquad
-u=\mathrm{clip}
-\left(
-\frac{(\mathbf{c}-\mathbf{a})\mathbin{\cdot}\mathbf{v}}
-{\mathbf{v}\mathbin{\cdot}\mathbf{v}},0,1
-\right)
-$$
-
-The dot product measures how much one vector points along another. Here it gives the fraction of the segment nearest the object's centre. Clipping the fraction prevents detecting contact along an imaginary extension beyond the endpoints.
-
-$$
-\mathbf{h}=\mathbf{a}+u\mathbf{v},
-\qquad
-\|\mathbf{c}-\mathbf{h}\|\leq R+s,
-\qquad s=3
-$$
-
-The point h is the sensing location. The inequality is the contact test: exact touching counts. For a zero-length segment, h is simply a, avoiding division by zero.
-
-For example, if the closest distance is 16 pixels, an object of radius 14 touches a sensing strip of radius 3 because 16 is less than 17. The thickness used to draw the arm does not change this calculation.
-
-```mermaid
-flowchart LR
-    Segment["One segment's endpoints"] --> Closest["Nearest point to object centre"]
-    Circle["Object centre and radius"] --> Closest
-    Closest --> Distance["Compare distance with combined radii"]
-    Distance --> Observation["Segment, object, type and contact position"]
+```text
+reach this distant target
+        ↓
+move this joint towards here
+        ↓
+move the next joint towards here
+        ↓
+move the next joint towards here
+        ↓
+...
 ```
 
-Each segment can report several objects, and several segments can report the same object. Contact counts in the display count distinct sensing segments rather than the total number of observations. Readings are replaced on each refresh so moving or deleting an object clears stale contact.
+Requests are also passed using messages from the **previous simulation update**. A request generated by one segment therefore does not propagate through the entire arm instantaneously. Instead, it advances progressively from one neighbouring segment to the next over successive updates.
 
-Sensing describes the current pose. It does not record every contact along motion between updates. Obstacle movement checks separately consider that intervening movement.
+This gives the arm a simple form of distributed information flow:
 
-## Steering around nearby obstacles
+> The tip responds to the external objective, while the rest of the arm responds primarily to its neighbours
 
-A segment looks ahead along its local goal direction, but only for up to three segment lengths:
+The resulting arm shape emerges from those repeated local exchanges together with the segment-length, bending and turning constraints. The central controller specifies where the arm should ultimately reach; it does not prescribe the pose that the complete arm must adopt to get there.
 
-$$
-\mathbf{d}=\mathbf{g}-\mathbf{a},
-\qquad
-\ell=\min(\|\mathbf{d}\|,3L),
-\qquad
-\mathbf{z}=\mathbf{a}+\ell\frac{\mathbf{d}}{\|\mathbf{d}\|}
-$$
+This distinction matters. Each segment is responding to a relatively local request, yet the collective result can move the tip towards a distant destination. The central controller does not have to prescribe the resulting pose.
 
-If the direction has effectively zero length, the goal is left unchanged. Otherwise, the closest-point calculation above is applied to this short lookahead segment.
+A request is not an instruction that must be obeyed exactly. A segment might be unable to reach its requested position because of its fixed length, the bending limits of its joints or an obstacle in its path. Its neighbours must then continue adjusting.
 
-An obstacle begins influencing steering when the lookahead comes within its radius plus the arm clearance and an early-warning margin:
+## Small Movements, Repeated Frequently
 
-$$
-\|\mathbf{c}-\mathbf{h}\|<R+a+m,
-\qquad a=3,\quad m=8
-$$
+The controller does not try to move the arm into its final pose in one step. It makes a series of small adjustments.
 
-If more than one obstacle qualifies, the segment chooses the one whose centre is nearest its attachment. That choice is local steering guidance; the later safety check still considers every obstacle.
+After the neighbour requests have been exchanged, the simulator considers actual joint movements from the base towards the tip. Each joint turns towards its local goal, subject to a maximum bend and a maximum turning speed.
 
-The segment aims ahead around the selected circular boundary:
+Smaller adjustments are deliberately **eased** rather than always being applied at the maximum permitted turning rate. The reason is that the local requests received by a segment are not fixed targets - they can shift slightly from one simulation update to the next as neighbouring segments continue to move and generate new attachment requests. If a joint were always allowed to turn at full speed, even when it was already very close to the requested direction, it could repeatedly move past that direction before the next update supplied a slightly different request. The result would be unnecessary oscillation or jitter around a moving local target.
 
-$$
-\rho=\mathrm{atan2}(a_y-c_y,a_x-c_x),
-\qquad
-\mathbf{g}_{\mathrm{avoid}}=
-\mathbf{c}+(R+a+m+w)\mathbf{u}(\rho+\eta),
-\qquad w=5,\quad\eta=0.4
-$$
+The controller therefore reduces the size of small corrections:
 
-The extra five pixels leave room for the short straight approach to the next boundary point. The positive angular step consistently follows the circle clockwise in screen coordinates. Using a fixed preference avoids rapidly switching sides because of tiny numerical differences.
+```text
+large angular difference
+→ turn relatively quickly
 
-This replaces the segment's local goal, not the arm's true destination. There is no search through a map or precomputed series of waypoints for the whole arm.
-
-```mermaid
-flowchart TD
-    Goal["Local endpoint request"] --> Nearby{"Obstacle within short lookahead?"}
-    Nearby -->|"No"| Original["Keep request"]
-    Nearby -->|"Yes"| Boundary["Aim ahead around nearest boundary"]
-    Original --> Turn["Apply normal joint limits"]
-    Boundary --> Turn
-    Turn --> Guard["Check complete swept movement"]
-    Guard -->|"Safe"| Accept["Accept trial pose"]
-    Guard -->|"Unsafe"| Hold["Hold pose; retain evolving requests"]
+small angular difference
+→ make a smaller, gentler correction
 ```
 
-## Checking the movement between poses
+This helps the segment settle towards its current request without repeatedly overshooting it.
 
-A clear starting pose and a clear ending pose are not enough. A segment might swing through a small obstacle between them. The movement check therefore interpolates the joint angles and conservatively covers the intervals between samples.
+The effect is particularly useful in a distributed controller because each segment is responding to information that is itself still changing. A segment may be close to satisfying one request just as its neighbour generates a slightly different one on the next update.
 
-Let Δαⱼ be the trial change in joint j, using the shortest wrapped change for the freely rotating base. Other relative bends use their direct difference. The absolute heading change of segment i is:
+Easing therefore makes the motion more stable:
 
-$$
-\Delta\theta_i=\sum_{j=1}^{i}\Delta\alpha_j,
-\qquad
-T_i=L\sum_{j=1}^{i}|\Delta\theta_j|
-$$
+> Large errors are corrected decisively, while small errors are approached more cautiously
 
-An arc of radius L and angle magnitude Δθ has length L times that magnitude. Adding these contributions gives Tᵢ, an upper bound on how far a point on segment i can travel, including motion inherited from earlier segments.
+It does not remove the joint's maximum turning-speed limit; rather, it means that the controller does not always use that full allowance when only a minor correction is required.
 
-The longest bound determines the number of samples:
+The simulator performs **120 updates per simulated second**. Because neighbour requests advance one link per update, this rate also affects the speed at which information propagates along the arm; it is not merely a visual refresh setting.
 
-$$
-M=\max\left(1,\left\lceil\frac{T_N}{2}\right\rceil\right),
-\qquad
-f_k=\frac{k+\tfrac12}{M},
-\qquad k=0,\ldots,M-1
-$$
+A normal reach is considered complete when the tip comes within **two pixels** of the target. This tolerance provides a practical stopping condition, not a guarantee that all targets can be reached. A target may lie beyond the arm's total length, or bending limits and obstacles may prevent a solution even when it is close enough in principle.
 
-The ceiling rounds upwards. More potential movement produces more samples, keeping each interval's travel bound at most two pixels.
+## Sensing Contact
 
-At each midpoint, interpolate the angles and rebuild the arm:
+Movement becomes more interesting when the arm can respond to its surroundings.
+
+In the simulation, each segment has a narrow sensing strip extending **three pixels** around it, including its ends. This is a simplified stand-in for the sensory capabilities of a biological arm, not a model of individual suckers. To determine whether a segment touches a circular object, the controller finds the nearest point on that segment to the object's centre. Contact occurs when the distance is no greater than the object's radius plus the sensing radius:
 
 $$
-\alpha_j(f_k)=\alpha_j+f_k\Delta\alpha_j,
-\qquad
-P_i=\frac{T_i}{2M}
+\text{distance to segment}\leq R+3
 $$
 
-Pᵢ covers the greatest possible motion from that midpoint to either edge of its time interval. Let dᵢₖ be the distance from an obstacle centre to segment i at the sample, and dᵢ₀ its distance at the original pose. Every segment and obstacle must satisfy:
+For example, a circular object with radius 14 pixels is detected when its centre comes within 17 pixels of a segment. Several segments can detect the same object, and one segment can detect several objects.
 
-$$
-d_{ik}-P_i\geq\min(R+a,d_{i0})-\epsilon,
-\qquad \epsilon=10^{-8}\ \text{pixels}
-$$
+These readings report **what each segment is actually touching in its present position**. They describe immediate local contact with the environment, rather than detecting objects ahead of the arm or assigning any new significance to them. **Sensing does not mean detecting food from a distance**, and a contact reading does not automatically mean the arm has grasped something.
 
-Subtracting the padding accounts for movement between samples. A normally clear segment must preserve the obstacle radius plus arm clearance. If an obstacle was placed over an existing arm, the smaller original distance permits a retreat but not a deeper overlap. The tiny tolerance accommodates floating-point rounding.
+Contact sensing is evaluated at each simulation update and describes the arm's pose at that moment rather than attempting to record every contact that might occur continuously between two poses; movement between poses is handled separately by the collision-safety checks described below.
 
-If any check fails, the whole trial pose is rejected. The neighbour requests remain available to evolve on later updates. A destination inside an obstacle's clearance region is also marked blocked rather than pursued through the obstacle.
+## Finding a Way Around Obstacles
 
-The guard enforces geometric constraints; it does not find an alternative path. Its conservative bounds can reject a movement that a more exact check might allow. Local boundary following can also become trapped, particularly among several obstacles or under tight bend limits.
+An arm reaching for a target may encounter an obstacle. Rather than having the central controller calculate a complete route, each segment looks a short distance ahead along its current local request — at most three segment lengths. When an obstacle lies sufficiently close to this lookahead, the segment redirects its request towards a point around the obstacle's circular boundary. The controller follows a consistent clockwise preference in screen coordinates to avoid switching direction with tiny changes in geometry.
 
-## Grasping, carrying and retraction
+The intended destination of the arm remains unchanged - only the local request has been adjusted - so this is **local steering, not global path planning**. If several obstacles are nearby, one may guide the immediate steering response, while the later safety check still considers the complete obstacle environment before accepting the movement. It can produce useful detours, but it can also become trapped when obstacles are crowded together or joints have too little freedom to bend.
 
-A grasp requires two consecutive segments to contact the same unclaimed food object. The selected contact pair and object must remain eligible for a quarter of a simulated second:
+## Why the Movement Between Positions Matters
 
-$$
-\tau_{\mathrm{new}}=
-\begin{cases}
-\tau+\Delta t, & \text{same eligible pair and object},\\
-\Delta t, & \text{new eligible pair and object},\\
-0, & \text{no eligible candidate},
-\end{cases}
-\qquad
-\tau\geq 0.25\ \text{seconds for capture.}
-$$
+There is a subtle geometric problem here. Even if the arm starts in a clear position and ends in another clear position, it may have crossed an obstacle *during* the movement.
 
-The arm holds its pose during this interval. Idle arms do not start new grasps, and pausing does not advance the timer. A mere target arrival or contact from separated segments is insufficient.
+<p>
+<img src="https://github.com/davewalker5/OctopusController/blob/main/images/obstacle-illustration.png" alt="Swept Path Obstacle Illustration ">
+</p>
 
-On capture, the object is attached to the end of the last segment in the qualifying pair. Let pⱼ be that endpoint and θⱼ its heading. A rotation matrix turns a vector into that segment's coordinate frame:
+The controller therefore checks more than the proposed final pose. It samples several intermediate configurations along the movement and adds a conservative safety allowance for the distance each segment could have travelled between those samples. If any part of the proposed movement would violate the clearance rules, the **whole movement is rejected** and the arm remains in its previous pose for that update.
 
-$$
-\mathcal{R}(\theta)=
-\begin{pmatrix}
-\cos\theta&-\sin\theta\\
-\sin\theta&\cos\theta
-\end{pmatrix},
-\qquad
-\mathbf{o}=\mathcal{R}(-\theta_j)(\mathbf{c}-\mathbf{p}_j)
-$$
+This safety check is distinct from obstacle steering. Steering proposes a movement that may take the arm around an obstacle; the safety check decides whether that particular movement can be accepted.
 
-The stored offset o records the existing attachment without snapping the object. As the arm moves, the object's centre follows:
+The model deliberately favours a blocked arm over one that passes through an obstacle. Because it does not calculate the exact continuous region swept out by every moving segment, its sampled checks err on the side of caution. As a result, some movements may be rejected even though a more precise continuous collision calculation could demonstrate that the arm would just clear the obstacle throughout the motion.
 
-$$
-\mathbf{c}_{\mathrm{new}}=
-\mathbf{p}_{j,\mathrm{new}}+
-\mathcal{R}(\theta_{j,\mathrm{new}})\mathbf{o}
-$$
+In other words:
 
-This is a rigid latch. Adjacent contacts establish it, but subsequent holding does not require continued contact from both original segments. The model does not simulate grip pressure or friction.
+> The controller may occasionally report "too close to be sure" rather than risk accepting a movement that might pass through an obstacle
 
-When the requested destination is for held food, the tip objective is adjusted by the current offset between tip and object:
+## Obstacles Are Not Hazards
 
-$$
-\mathbf{t}_{\mathrm{tip}}=
-\mathbf{t}_{\mathrm{food}}+(\mathbf{p}_N-\mathbf{c})
-$$
+The obstacle rules deal with physical geometry - an arm is not permitted to move through an obstacle, so local steering attempts to find another route while the safety check rejects movements that cross its boundary.
 
-Repeated corrections move the object itself towards the destination. Retraction chooses a point 40 pixels outward from the fixed base along the arm's initial heading:
+The simulation also supports **hazards**, which represent a different kind of environmental information. A hazard does not physically prevent movement through its region. Instead, detecting it produces an aversive local response. The affected part of the arm can recoil and increase its distance from the hazard before attempting to resume its original objective.
 
-$$
-\mathbf{t}_{\mathrm{retract}}=
-\mathbf{p}_0+40\mathbf{u}(\theta_{\mathrm{initial}})
-$$
+This distinction matters because obstacle avoidance remains primarily target-directed:
 
-The arm holds again once the object's centre is within two pixels. Segment lengths remain unchanged during retraction.
-
-A carried object also needs its own obstacle check because it may be wider than the arm. Its travel bound includes motion of the attachment and rotation of the stored offset:
-
-$$
-T_{\mathrm{food}}=
-L\sum_{i=1}^{j}|\Delta\theta_i|
-+\|\mathbf{o}\|\,|\Delta\theta_j|
-$$
-
-The same midpoint-and-padding method applies, using the sum of the food and obstacle radii as the required distance. Unlike the arm check, it does not add the three-pixel arm clearance. An unsafe payload movement restores the old arm angles and leaves the object attached in its original position.
-
-## How the rules fit together
-
-```mermaid
-flowchart TD
-    Assignment["Arm objective"] --> Sense["Refresh local contacts"]
-    Sense --> Held{"Already holding food?"}
-    Held -->|"Yes"| Carry["Hold, or adjust tip objective for carrying"]
-    Held -->|"No"| Eligible{"Eligible adjacent food contact?"}
-    Eligible -->|"Yes"| Dwell["Hold pose and advance contact timer"]
-    Dwell --> Capture["Latch food and report capture when ready"]
-    Eligible -->|"No candidate"| Requests["Exchange neighbour requests"]
-    Carry --> Requests
-    Requests --> Avoid["Redirect locally around obstacles"]
-    Avoid --> Limits["Apply bend and turning limits"]
-    Limits --> Safety["Check arm and any held object movement"]
-    Safety --> Commit["Commit safe movement or keep old pose"]
-    Commit --> Observe["Refresh contacts and display state"]
+```text
+target
+  ↓
+obstacle encountered
+  ↓
+steer around it
+  ↓
+continue towards target
 ```
 
-The diagram groups the rules conceptually. A held arm with no movement assignment stays still, and a grasping arm pauses movement while contact matures. Obstacle steering is considered both when forming local requests and when applying turns from updated attachments.
+Hazard response can initially oppose the current objective:
 
-The result is target-directed reaching, contact and capture without central segment-by-segment instructions. It remains a deliberately limited model: no arm-to-arm collision response, no body motion, no muscle physics and no guarantee that local rules will discover every possible route.
+```text
+target
+  ↓
+hazard detected
+  ↓
+recoil away
+  ↓
+reassess local movement
+  ↓
+resume target-directed movement
+```
 
-For hazard-driven changes to these local requests, see [Hazards, Recoil and Conflict Resolution](https://github.com/davewalker5/OctopusController/wiki/Hazards-Recoil-and-Conflict-Resolution).
+Two resulting paths might eventually look similar, but they arise for different reasons. An obstacle changes the route because passage is physically forbidden. A hazard changes movement because the local controller actively prefers greater separation from an aversive region.
+
+The full behaviour and its relationship to distributed control are explored in **Hazards and Local Avoidance**.
+
+## From Contact to Grasping
+
+Touching food is not enough to capture it. The model requires **two neighbouring segments to remain in contact with the same available food object for a quarter of a simulated second**. During that interval the arm holds its pose. If the qualifying contact pair or object changes, the timer starts again; if contact is lost, the attempt does not complete. An idle arm does not initiate a new grasp merely because it happens to touch food.
+
+Once capture succeeds, the food becomes attached to the arm at the segment involved in the grasp. Its position is preserved relative to that segment as the arm moves. In effect, the simulator uses a *rigid attachment* rather than modelling grip pressure, friction or continuous wrapping by suckers.
+
+With food attached, the arm can be assigned a new destination for the captured object.
+
+At that point, the reach controller no longer treats the arm tip itself as the thing that must arrive at the destination. Instead, it adjusts the arm's movements so that **the centre of the attached food object** is brought towards the newly assigned position.
+
+In other words, the objective changes from:
+
+```text
+move the arm tip here
+```
+
+to:
+
+```text
+move the centre of the held object here
+```
+
+The arm can also be instructed to retract, in which case the destination for the held food is a point near the arm's attachment to the body. Alternatively, it can release the object at its current location and return to an idle state.
+
+Carried food must pass its own obstacle checks: an opening might be wide enough for the arm but too narrow for the object it is carrying.
+
+## How the Rules Work Together
+
+A reach is not one indivisible action. It emerges from a series of smaller decisions repeated throughout the simulation. At a high level, an arm is continually doing something like this:
+
+```text
+Receive or retain an objective
+        ↓
+Sense what is happening locally
+        ↓
+Respond to any contact or grasping state
+        ↓
+Work out local movement requests
+        ↓
+Modify those requests around obstacles
+        ↓
+Apply the arm's movement constraints
+        ↓
+Check that the proposed movement is safe
+        ↓
+Move — or remain where it is
+        ↓
+Repeat
+```
+
+The details vary according to the arm's current situation.
+
+An arm that is already holding food may be trying to carry it towards a newly assigned destination. An arm that has made suitable sustained contact may establish a grasp and pause its movement. An arm encountering an obstacle may redirect its local movement requests, while one whose proposed movement fails the safety checks remains in its previous pose for that update.
+
+The important point is that the controller does not solve the entire movement problem in advance.
+
+The central controller supplies the objective — for example, a position to reach or a destination for a held object. The arm then works towards that objective through repeated local sensing, neighbour-to-neighbour requests, movement limits and environmental checks.
+
+This preserves the distinction that runs through the whole model:
+
+> The central controller decides what the arm is trying to achieve; the arm's local control mechanisms determine how it attempts to achieve it
+
+## What the Model Does — and Does Not — Show
+
+The simulation can reach targets, register local contact, steer around obstacles, recoil from hazards, grasp food and carry it without central instructions for every joint. This is a useful illustration of distributed control, but it is not a simulation of octopus neurophysiology.
+
+The body remains fixed, segments cannot stretch, and the controller does not calculate muscle forces or water resistance. Arms can pass through one another and through the body because arm-to-arm collision handling is not implemented. Local obstacle steering does not guarantee that a route will be found.
+
+Those limitations matter. They distinguish the behaviour produced by the model from the far richer behaviour of an actual octopus, and they provide useful questions for future experiments.
